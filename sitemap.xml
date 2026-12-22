@@ -1,45 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Main pages -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://karthikjambunathan.com/</loc>
     <lastmod>2026-12-22</lastmod>
-    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/ece-homepage-redesign.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/about/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/mobileUXR.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/work/ece/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/previz.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/work/ece/homepage/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/note4u.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/work/ece/tnfc/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/tmc.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/work/fiip/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://karthikjambunathan.com/pages/casestudies/filmPitchSite.html</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-
-  <!-- Supporting pages -->
-  <url>
-    <loc>https://karthikjambunathan.com/pages/articles/web-production.html</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
-    <loc>https://karthikjambunathan.com/contact.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://karthikjambunathan.com/work/fiip/ai-pilot/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
 </urlset>
