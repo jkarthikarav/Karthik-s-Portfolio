@@ -413,9 +413,8 @@ html {
 /* Stack slides in one grid cell so the tallest sets the height before paint. */
 @media (prefers-reduced-motion: no-preference) {
   .vertical-slider {
-    overflow: clip;
-    mask-position: center;
-    mask-repeat: no-repeat;
+    /* Keep the drift inside the gap between stacked cards. */
+    --slide-travel: .875rem;
   }
   .vertical-slider > * { grid-area: 1 / 1; }
   .vertical-slider > :not(:first-child) { visibility: hidden; }
@@ -814,6 +813,10 @@ html {
 }
 
 @media (min-width: 968px) {
+  .hero-cards .vertical-slider {
+    --slide-travel: min(25%, 5vw, 6rem);
+  }
+
   .hero-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
