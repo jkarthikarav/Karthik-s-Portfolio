@@ -83,7 +83,7 @@ if (navigation && pageHero) {
   updateNavigation();
 }
 
-function startVerticalSlider(container) {
+function startCardSlider(container) {
   const slides = [...container.children];
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const interval = 20000;
@@ -104,15 +104,15 @@ function startVerticalSlider(container) {
     next.inert = false;
     previous.style.visibility = "hidden";
     next.style.visibility = "visible";
-    // Move both cards through the fixed mask, one card height plus the fade area.
-    const center = { transform: "translateY(0)", visibility: "visible" };
+    // CSS keeps the direction of travel and the mask aligned at each breakpoint.
+    const center = { transform: "translate(0, 0)", visibility: "visible" };
     animations = [
       previous.animate([
         center,
-        { transform: "translateY(calc(-100% - var(--slide-edge)))", visibility: "visible" }
+        { transform: "var(--slide-exit)", visibility: "visible" }
       ], timing),
       next.animate([
-        { transform: "translateY(calc(100% + var(--slide-edge)))", visibility: "visible" },
+        { transform: "var(--slide-enter)", visibility: "visible" },
         center
       ], timing)
     ];
@@ -135,7 +135,7 @@ function startVerticalSlider(container) {
   reset();
 }
 
-document.querySelectorAll(".vertical-slider").forEach(startVerticalSlider);
+document.querySelectorAll(".card-slider").forEach(startCardSlider);
 
 document.querySelectorAll(".video-background > video").forEach(video => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");

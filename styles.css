@@ -404,7 +404,7 @@ html {
 .statement strong { font-weight: 700; }
 .statement .accent { color: var(--card-label); }
 
-.vertical-slider {
+.card-slider {
   display: grid;
   min-width: 0;
   gap: 1rem;
@@ -412,20 +412,24 @@ html {
 
 /* Stack slides in one grid cell so the tallest sets the height before paint. */
 @media (prefers-reduced-motion: no-preference) {
-  .vertical-slider {
-    /* Extend the mask into the surrounding space without resizing the cards. */
+  .card-slider {
+    /* The mask controls alpha only. The space video stays visible underneath. */
     --slide-edge: 1rem;
-    --slide-mask: linear-gradient(to bottom, transparent, black var(--slide-edge),
-      black calc(100% - var(--slide-edge)), transparent);
-    margin-block: calc(-1 * var(--slide-edge));
-    padding-block: var(--slide-edge);
+    --slide-axis: to right;
+    --slide-enter: translateX(calc(100% + var(--slide-edge)));
+    --slide-exit: translateX(calc(-100% - var(--slide-edge)));
+    --slide-mask: linear-gradient(var(--slide-axis), transparent, white var(--slide-edge),
+      white calc(100% - var(--slide-edge)), transparent);
+    margin-inline: calc(-1 * var(--slide-edge));
+    padding-inline: var(--slide-edge);
     overflow: clip;
     -webkit-mask-image: var(--slide-mask);
     mask-image: var(--slide-mask);
+    mask-mode: alpha;
   }
-  .vertical-slider > * { grid-area: 1 / 1; }
-  .vertical-slider > :not(:first-child) { visibility: hidden; }
-  .vertical-slider > :focus-visible { outline-offset: -4px; }
+  .card-slider > * { grid-area: 1 / 1; }
+  .card-slider > :not(:first-child) { visibility: hidden; }
+  .card-slider > :focus-visible { outline-offset: -4px; }
 }
 
 .hero-logo {
@@ -819,11 +823,24 @@ html {
   }
 }
 
-@media (min-width: 968px) {
-  .hero-cards .vertical-slider {
-    --slide-edge: min(5vw, 6rem);
-  }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .card-slider { --slide-edge: 2rem; }
+}
 
+@media (min-width: 968px) and (prefers-reduced-motion: no-preference) {
+  .card-slider {
+    --slide-edge: min(5vw, 6rem);
+    --slide-axis: to bottom;
+    --slide-enter: translateY(calc(100% + var(--slide-edge)));
+    --slide-exit: translateY(calc(-100% - var(--slide-edge)));
+    margin-inline: 0;
+    padding-inline: 0;
+    margin-block: calc(-1 * var(--slide-edge));
+    padding-block: var(--slide-edge);
+  }
+}
+
+@media (min-width: 968px) {
   .hero-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
