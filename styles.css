@@ -1203,92 +1203,118 @@ html {
   .grid-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.scroll-frame {
-  text-align: center;
-}
-
+.scroll-frame { text-align: center; }
 .sequence-copy h2 {
-  margin: 0 0 1.5rem;
-  font-size: 1rem;
+  margin: 0;
+  font-size: clamp(1.125rem, 2.3vw, 1.4375rem);
   font-weight: 400;
+  text-wrap: balance;
 }
-
+.sequence-window { margin-top: clamp(2rem, 5svh, 3.375rem); }
 .sequence-copy ul {
   display: grid;
-  gap: 2rem;
-  margin: 0 auto;
-  max-width: 40ch;
+  gap: 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+.sequence-copy li h3 { color: var(--slogan); }
+.sequence-steps, .sequence-dial { display: none; }
 
-.sequence-copy h3 { color: var(--slogan); }
+/* The complete list remains available with reduced motion or without JS. */
+.scroll-sequence:not(.is-pinned) li {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: color-mix(in srgb, var(--deep-blue) 92%, var(--white));
+  text-align: left;
+}
+.scroll-sequence:not(.is-pinned) li h3 { font-size: var(--size-h3); }
+@media (min-width: 48rem) {
+  .sequence-copy ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-@media screen and (min-height: 30rem) and (prefers-reduced-motion: no-preference) {
-  .scroll-sequence.is-pinned {
-    height: 400vh;
-    height: 400svh;
-  }
-
-  .is-pinned .scroll-frame {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    display: grid;
-    grid-template-columns: 12% 1fr 12%;
-    align-items: center;
-    padding-block: 5rem 3rem;
-  }
-
-  .is-pinned .sequence-copy li {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity 180ms ease-out;
-  }
-
-  .is-pinned .sequence-copy li.is-current {
-    opacity: 1;
-    transition-delay: 180ms;
-  }
-
-  .bearing {
-    --step: 16px;
-    position: relative;
-    height: min(65svh, 30rem);
-    width: min(100%, 5rem);
-    overflow: clip;
-    color: var(--golden);
-    mask-image: linear-gradient(transparent, black 35%, black 65%, transparent);
-  }
-
-  .bearing:last-child {
-    justify-self: end;
-    transform: rotate(180deg);
-  }
-
-  /* Nine minor intervals per bearing. Only the scale moves past the pointer. */
-  .bearing::before {
-    content: "";
-    position: absolute;
-    inset: -50% 0;
-    background-image:
-      linear-gradient(transparent calc(50% - 1.5px), currentColor 0 calc(50% + 1.5px), transparent 0),
-      linear-gradient(transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0),
-      linear-gradient(transparent calc(50% - .5px), currentColor 0 calc(50% + .5px), transparent 0);
-    background-size: 72% calc(9 * var(--step)), 42% calc(3 * var(--step)), 22% var(--step);
-    background-repeat: repeat-y;
-    background-position: left center;
-    transform: translateY(var(--shift, 0px));
-  }
-
-  .bearing::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 5%;
-    transform: translateY(-50%);
-    border-block: .35rem solid transparent;
-    border-right: .45rem solid currentColor;
-  }
+.approach-band:has(.scroll-sequence.is-pinned) { padding-block: 0; }
+.approach-inner:has(> .scroll-sequence.is-pinned) { width: 100%; }
+.scroll-sequence.is-pinned { height: 400svh; }
+.is-pinned .scroll-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 28%;
+  overflow: clip;
+}
+.is-pinned .sequence-copy {
+  align-self: center;
+  min-width: 0;
+  padding-top: 4rem;
+}
+.is-pinned h2 { padding-inline: 1.25rem; }
+.is-pinned .sequence-window {
+  --edge: 14%;
+  overflow: clip;
+  mask-image: linear-gradient(to right, transparent, white var(--edge),
+    white calc(100% - var(--edge)), transparent);
+}
+.is-pinned ul { display: flex; gap: 0; align-items: center; }
+.is-pinned li { flex: 0 0 100%; min-width: 0; padding-inline: var(--edge); }
+.is-pinned li h3 {
+  font-size: clamp(2rem, 5.3vw, 4.875rem);
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.is-pinned li p {
+  max-width: 36ch;
+  margin: 1.375rem auto 0;
+  font-size: clamp(1.3125rem, 2.15vw, 2rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.is-pinned .sequence-steps {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.5rem, 5svh, 2.8125rem);
+}
+.sequence-steps button {
+  width: 2.75rem;
+  height: 3rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--cream);
+}
+.sequence-steps svg {
+  display: block;
+  margin: auto;
+  height: 2.25rem;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  fill: transparent;
+}
+.sequence-steps button:is(:hover, [aria-pressed="true"]) { color: var(--golden); }
+.sequence-steps [aria-pressed="true"] svg { fill: currentColor; }
+.is-pinned .sequence-dial {
+  display: flex;
+  justify-content: center;
+  overflow: clip;
+  color: var(--cream);
+  mask-image: linear-gradient(to right, transparent, white 25%, white 75%, transparent);
+}
+.sequence-dial svg { flex: none; width: 100%; height: auto; align-self: start; max-width: none; }
+.dial-scale { fill: none; stroke: currentColor; }
+.dial-scale text { stroke: none; fill: currentColor; font: 16px monospace; text-anchor: middle; }
+.dial-scale .quarter { color: var(--golden); }
+.dial-scale .quarter text { font-weight: bold; font-size: 20px; }
+@media (max-width: 967px) {
+  .is-pinned .sequence-window { --edge: 10%; }
+  .is-pinned li h3 { font-size: 3.5rem; }
+  .is-pinned li p { font-size: 1.625rem; }
+  .sequence-dial svg { width: 125%; }
+}
+@media (max-width: 767px) {
+  .is-pinned .sequence-window { --edge: 7%; }
+  .is-pinned li h3 { font-size: clamp(1.875rem, 9.3vw, 2.75rem); }
+  .is-pinned li p { font-size: 1.3125rem; }
+  .sequence-dial svg { width: 180%; }
+  .sequence-steps svg { height: 2rem; }
 }

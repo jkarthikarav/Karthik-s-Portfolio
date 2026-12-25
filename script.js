@@ -158,46 +158,107 @@ document.querySelectorAll(".video-background > video").forEach(video => {
 
 document.querySelectorAll(".scroll-sequence").forEach(section => {
   const frame = section.querySelector(".scroll-frame");
-  const items = [...frame.querySelectorAll("li")];
-  const scales = frame.querySelectorAll(".bearing");
+  const copy = frame.querySelector(".sequence-copy");
+  const track = copy.querySelector("ul");
+  const steps = copy.querySelector(".sequence-steps");
+  const scale = frame.querySelector(".dial-scale");
   const motion = matchMedia("screen and (min-height: 30rem) and (prefers-reduced-motion: no-preference)");
-  let active = -1;
-  let pending = false;
+  const buttons = [...track.children].map((item, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", item.querySelector("h3").textContent);
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 49 94"><path d="M14 91L3 47L33 3L46 12L21 91Z"/></svg>';
+    button.addEventListener("click", () => {
+      const start = window.scrollY + section.getBoundingClientRect().top;
+      window.scrollTo({ top: start + travel() * i / (buttons.length - 1), behavior: "smooth" });
+    });
+    steps.append(button);
+    return button;
+  });
 
-  function render() {
-    pending = false;
-    if (!motion.matches) return;
-    const distance = section.offsetHeight - frame.offsetHeight;
-    const progress = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / distance));
-    const position = progress * (items.length - 1);
-    const index = Math.round(position);
-    if (index !== active) {
-      items.forEach((item, i) => item.classList.toggle("is-current", i === index));
-      active = index;
+  // Each group spans ten degrees. Only the numbered scale rotates.
+  for (let angle = 0; angle < 360; angle += 10) {
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute("transform", "rotate(" + angle + " 500 737)");
+    if (angle % 90 === 0) group.setAttribute("class", "quarter");
+    for (let tick = 0; tick < 10; tick++) {
+      const line = document.createElementNS(group.namespaceURI, "path");
+      line.setAttribute("d", "M500 38v" + (tick === 0 ? 27 : tick === 5 ? 17 : 8));
+      line.setAttribute("transform", "rotate(" + tick + " 500 737)");
+      line.setAttribute("opacity", tick === 0 ? 1 : tick === 5 ? .65 : .38);
+      line.setAttribute("stroke-width", tick === 0 ? 1.8 : 1);
+      group.append(line);
     }
-    const shift = "calc(" + (-9 * (position % 1)) + " * var(--step))";
-    scales.forEach(scale => scale.style.setProperty("--shift", shift));
+    const label = document.createElementNS(group.namespaceURI, "text");
+    label.setAttribute("x", "500");
+    label.setAttribute("y", "102");
+    label.textContent = String(angle).padStart(3, "0");
+    group.append(label);
+    scale.append(group);
+  }
+
+  let pinned = false;
+  let pending = false;
+  let lastPosition = -1;
+  let lastTime = 0;
+  let clearBlur;
+  const travel = () => section.offsetHeight - frame.offsetHeight;
+
+  function sharpen() {
+    scale.style.removeProperty("filter");
+    track.style.removeProperty("filter");
+  }
+
+  function render(time) {
+    pending = false;
+    if (!pinned) return;
+    const ratio = -section.getBoundingClientRect().top / travel();
+    const raw = Math.max(0, Math.min(1, ratio)) * (buttons.length - 1);
+    const step = Math.floor(raw);
+    // Short pauses at each value leave time to read before the next slide.
+    const t = Math.max(0, Math.min(1, (raw - step - .5) / .68 + .5));
+    const position = step + t * t * (3 - 2 * t);
+    if (position === lastPosition) return;
+    track.style.transform = "translateX(" + (-100 * position) + "%)";
+    scale.setAttribute("transform", "rotate(" + (-90 * position) + " 500 737)");
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === Math.round(position))));
+    clearTimeout(clearBlur);
+    if (lastPosition >= 0 && t > 0 && t < 1) {
+      const speed = Math.abs(position - lastPosition) / Math.max(16, time - lastTime);
+      scale.style.filter = "blur(" + Math.min(4, speed * 900) + "px)";
+      track.style.filter = "blur(" + Math.min(1.5, speed * 360) + "px)";
+      clearBlur = setTimeout(sharpen, 80);
+    } else {
+      sharpen();
+    }
+    lastTime = time;
+    lastPosition = position;
   }
 
   function schedule() {
-    if (pending) return;
+    if (!pinned || pending) return;
     pending = true;
     requestAnimationFrame(render);
   }
 
   function configure() {
-    section.classList.toggle("is-pinned", motion.matches);
-    if (motion.matches) {
-      window.addEventListener("scroll", schedule, { passive: true });
-      window.addEventListener("resize", schedule);
-      render();
-    } else {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+    pinned = motion.matches;
+    section.classList.toggle("is-pinned", pinned);
+    // Preserve the full text at high zoom and on short screens.
+    if (pinned && (copy.offsetHeight > frame.clientHeight * .72 || track.scrollWidth > track.clientWidth * buttons.length + 2)) {
+      pinned = false;
+      section.classList.remove("is-pinned");
     }
+    lastPosition = -1;
+    sharpen();
+    if (pinned) schedule();
+    else track.style.removeProperty("transform");
   }
 
   motion.addEventListener("change", configure);
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", configure);
   window.addEventListener("pageshow", schedule);
+  document.fonts.ready.then(configure);
   configure();
 });
