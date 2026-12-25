@@ -88,18 +88,13 @@ if (navigation && pageHero) {
   updateNavigation();
 }
 
-function startCardSlider(container) {
+function createCardSlider(container) {
   const slides = [...container.children];
-  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-  const interval = 20000;
   let index = 0;
-  let timer;
   let animations = [];
 
   function advance() {
-    // Keep each slider on its original cadence, even when a tick is skipped.
-    timer = setTimeout(advance, interval);
-    if (document.hidden || container.matches(":focus-within")) return;
+    if (container.matches(":focus-within")) return;
 
     const previous = slides[index];
     index = (index + 1) % slides.length;
@@ -124,23 +119,52 @@ function startCardSlider(container) {
   }
 
   function reset() {
-    clearTimeout(timer);
     animations.forEach(animation => animation.cancel());
     slides.forEach(slide => {
       slide.inert = false;
       slide.style.removeProperty("visibility");
     });
     index = 0;
-    if (motion.matches) {
-      timer = setTimeout(advance, interval + Number(container.dataset.offset || 0));
-    }
+    animations = [];
   }
 
-  motion.addEventListener("change", reset);
-  reset();
+  return { advance, reset };
 }
 
-document.querySelectorAll(".card-slider").forEach(startCardSlider);
+function startCardSliders(containers) {
+  const sliders = [...containers].map(createCardSlider);
+  if (!sliders.length) return;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const interval = 20000;
+  const gap = interval / sliders.length;
+  let timer;
+  let next = 0;
+
+  // One timer advances only one column, even after a throttled tab resumes.
+  function schedule(delay) {
+    clearTimeout(timer);
+    if (!motion.matches || document.hidden ||
+        document.documentElement.matches(".entrance-pending, .entering")) return;
+    timer = setTimeout(() => {
+      sliders[next].advance();
+      next = (next + 1) % sliders.length;
+      schedule(gap);
+    }, delay);
+  }
+
+  function restart() {
+    sliders.forEach(slider => slider.reset());
+    next = 0;
+    schedule(interval);
+  }
+
+  motion.addEventListener("change", restart);
+  document.addEventListener("entrancecomplete", restart);
+  document.addEventListener("visibilitychange", () => schedule(gap));
+  restart();
+}
+
+startCardSliders(document.querySelectorAll(".card-slider"));
 
 function setupEntrance(hero) {
   const root = document.documentElement;
