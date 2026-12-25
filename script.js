@@ -99,28 +99,23 @@ function startVerticalSlider(container) {
     const previous = slides[index];
     index = (index + 1) % slides.length;
     const next = slides[index];
-    const options = { duration: 700, easing: "cubic-bezier(.65,0,.25,1)" };
+    const options = { duration: 850, easing: "cubic-bezier(.65,0,.25,1)" };
     previous.inert = true;
     next.inert = false;
     previous.style.visibility = "hidden";
     next.style.visibility = "visible";
-    // Expand the gradient beyond the viewport at both ends of the slide
-    // so stationary borders remain sharp. The mask disappears on finish.
-    const maskImage = "linear-gradient(transparent, black 12%, black 88%, transparent)";
     animations = [
-      container.animate([
-        { maskImage, maskSize: "100% 132%" },
-        { maskImage, maskSize: "100% 100%", offset: 0.18 },
-        { maskImage, maskSize: "100% 100%", offset: 0.82 },
-        { maskImage, maskSize: "100% 132%" }
-      ], { duration: options.duration }),
       previous.animate([
-        { transform: "translateY(0)", visibility: "visible" },
-        { transform: "translateY(calc(-100% - 1rem))", visibility: "visible" }
+        { transform: "translateY(0)", opacity: 1, visibility: "visible" },
+        { opacity: 0.9, offset: 0.25 },
+        { opacity: 0.1, offset: 0.75 },
+        { transform: "translateY(calc(-100% - 1rem))", opacity: 0, visibility: "visible" }
       ], options),
       next.animate([
-        { transform: "translateY(calc(100% + 1rem))" },
-        { transform: "translateY(0)" }
+        { transform: "translateY(calc(100% + 1rem))", opacity: 0 },
+        { opacity: 0.1, offset: 0.25 },
+        { opacity: 0.9, offset: 0.75 },
+        { transform: "translateY(0)", opacity: 1 }
       ], options)
     ];
   }
