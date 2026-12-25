@@ -99,20 +99,21 @@ function startVerticalSlider(container) {
     const previous = slides[index];
     index = (index + 1) % slides.length;
     const next = slides[index];
-    const timing = { duration: 1000, easing: "ease-in-out" };
+    const timing = { duration: 1200, easing: "cubic-bezier(.333333, 0, .666667, 1)" };
     previous.inert = true;
     next.inert = false;
     previous.style.visibility = "hidden";
     next.style.visibility = "visible";
-    // Match both cards’ upward motion and crossfade on the same timeline.
+    // Move both cards through the fixed mask, one card height plus the fade area.
+    const center = { transform: "translateY(0)", visibility: "visible" };
     animations = [
       previous.animate([
-        { transform: "translateY(0)", opacity: 1, visibility: "visible" },
-        { transform: "translateY(calc(-1 * var(--slide-travel, 25%)))", opacity: 0, visibility: "visible" }
+        center,
+        { transform: "translateY(calc(-100% - var(--slide-edge)))", visibility: "visible" }
       ], timing),
       next.animate([
-        { transform: "translateY(var(--slide-travel, 25%))", opacity: 0, visibility: "visible" },
-        { transform: "translateY(0)", opacity: 1, visibility: "visible" }
+        { transform: "translateY(calc(100% + var(--slide-edge)))", visibility: "visible" },
+        center
       ], timing)
     ];
   }
