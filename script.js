@@ -99,24 +99,21 @@ function startVerticalSlider(container) {
     const previous = slides[index];
     index = (index + 1) % slides.length;
     const next = slides[index];
-    const options = { duration: 850, easing: "cubic-bezier(.65,0,.25,1)" };
+    const duration = 500;
     previous.inert = true;
     next.inert = false;
     previous.style.visibility = "hidden";
     next.style.visibility = "visible";
+    // Let the background show between cards without overlapping their text.
     animations = [
       previous.animate([
         { transform: "translateY(0)", opacity: 1, visibility: "visible" },
-        { opacity: 0.9, offset: 0.25 },
-        { opacity: 0.1, offset: 0.75 },
-        { transform: "translateY(calc(-100% - 1rem))", opacity: 0, visibility: "visible" }
-      ], options),
+        { transform: "translateY(calc(-1 * var(--slide-travel, 25%)))", opacity: 0, visibility: "visible" }
+      ], { duration, easing: "ease-in" }),
       next.animate([
-        { transform: "translateY(calc(100% + 1rem))", opacity: 0 },
-        { opacity: 0.1, offset: 0.25 },
-        { opacity: 0.9, offset: 0.75 },
-        { transform: "translateY(0)", opacity: 1 }
-      ], options)
+        { transform: "translateY(var(--slide-travel, 25%))", opacity: 0, visibility: "hidden" },
+        { transform: "translateY(0)", opacity: 1, visibility: "visible" }
+      ], { duration, delay: duration, fill: "backwards", easing: "ease-out" })
     ];
   }
 
