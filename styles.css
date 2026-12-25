@@ -1318,3 +1318,46 @@ html {
   .sequence-dial svg { width: 180%; }
   .sequence-steps svg { height: 2rem; }
 }
+
+/* Homepage entrance. Keep the resting hero visible without scripting. */
+.hero[data-entrance] {
+  background: #080808;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+[data-entrance] .hero-inner { min-width: 0; }
+@media (max-width: 480px) {
+  .hero[data-entrance] { padding-block: 1.25rem; }
+  [data-entrance] .hero-card { padding: 1rem; }
+  [data-entrance] .hero-logo { margin-top: 1.5rem; }
+  [data-entrance] .hero-card p { font-size: 1rem; line-height: 1.4; }
+  [data-entrance] .hero-card .statement { font-size: 1.45rem; line-height: 1.2; }
+  [data-entrance] .hero-card .card-action { padding-top: .75rem; }
+  [data-entrance] .hero-card .hero-card-label { font-size: .83rem; }
+}
+html:is(.entrance-pending, .entering) {
+  overflow: hidden;
+  scroll-behavior: auto;
+  overscroll-behavior: none;
+}
+.entrance-pending [data-entrance] :is(video, .hero-inner) { visibility: hidden; }
+.entrance-mark {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(50vw, 840px);
+  pointer-events: none;
+  z-index: 10;
+}
+.entrance-mark img { display: block; width: 100%; height: auto; }
+.entrance-mark img:first-child {
+  clip-path: inset(0 88% 0 0);
+  transform-origin: 5.41% 50%;
+}
+.entrance-mark img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 87% 0 12%);
+}

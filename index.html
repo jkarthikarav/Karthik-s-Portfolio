@@ -29,8 +29,16 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
   <link rel="manifest" href="assets/favicon/site.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=20261225-4">
-  <script src="script.js?v=20261225-4" defer></script>
+  <script>
+    // Avoid flashing the finished hero before the deferred script runs.
+    if ((!location.hash || location.hash === "#main") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      history.scrollRestoration = "manual";
+      document.documentElement.classList.add("entrance-pending");
+      setTimeout(() => document.documentElement.classList.remove("entrance-pending"), 8000);
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261225-5">
+  <script src="script.js?v=20261225-5" defer></script>
 </head>
 <body>
   <div class="site-navigation" data-hero-visible="true">
@@ -43,8 +51,8 @@
     <a class="floating-action card-action" href="#work">See My Impact</a>
   </div>
   <main id="main" tabindex="-1">
-    <section class="hero video-background" data-theme="dark" aria-labelledby="hero-title">
-      <video poster="assets/hero-background.webp" muted loop playsinline preload="none" aria-hidden="true" src="assets/hero-background.mp4"></video>
+    <section class="hero video-background" data-entrance data-theme="dark" aria-labelledby="hero-title">
+      <video poster="assets/hero-background.webp" muted loop playsinline preload="auto" aria-hidden="true" src="assets/hero-background.mp4"></video>
       <div class="hero-inner">
         <div class="hero-cards">
           <div class="hero-card">

@@ -43,8 +43,13 @@ if (greetingElement && !window.matchMedia("(prefers-reduced-motion: reduce)").ma
     scrambleText(greetingElement, greetings[currentGreetingIndex]);
   }
 
-  setInterval(changeGreeting, 4000);
-  changeGreeting();
+  let greetingTimer;
+  function startGreetings() {
+    clearInterval(greetingTimer);
+    greetingTimer = setInterval(changeGreeting, 4000);
+  }
+  document.addEventListener("entrancecomplete", startGreetings);
+  if (!document.documentElement.classList.contains("entrance-pending")) startGreetings();
 }
 
 const backToTop = document.querySelector(".page-back-top");
@@ -137,13 +142,119 @@ function startCardSlider(container) {
 
 document.querySelectorAll(".card-slider").forEach(startCardSlider);
 
+function setupEntrance(hero) {
+  const root = document.documentElement;
+  const video = hero.querySelector("video");
+  const wordmark = hero.querySelector(".hero-logo");
+  const elements = [...hero.querySelectorAll(".hero-cards > *"), wordmark];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktop = matchMedia("(min-width: 968px)");
+  const ease = x => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
+  let mark, frame, timeout;
+  let running = false;
+
+  function finish() {
+    if (!running) return;
+    running = false;
+    clearTimeout(timeout);
+    cancelAnimationFrame(frame);
+    mark?.remove();
+    mark = null;
+    video.style.removeProperty("opacity");
+    for (const el of elements) {
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("transform");
+    }
+    document.body.inert = false;
+    root.classList.remove("entering", "entrance-pending");
+    document.dispatchEvent(new Event("entrancecomplete"));
+  }
+
+  function start() {
+    if (running || reduced.matches || (location.hash && location.hash !== "#main")) {
+      root.classList.remove("entrance-pending");
+      return;
+    }
+    running = true;
+    timeout = setTimeout(finish, 7000);
+    root.classList.add("entering");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.body.inert = true;
+    const full = desktop.matches && !(wordmark.complete && !wordmark.naturalWidth);
+    const delay = full ? 3080 : 0;
+    let star, letters, scale;
+    if (full) {
+      // Both crops come from the 1553 × 197 hero artwork. The star occupies its first 168px.
+      mark = document.createElement("div");
+      mark.className = "entrance-mark";
+      mark.setAttribute("aria-hidden", "true");
+      star = wordmark.cloneNode();
+      letters = wordmark.cloneNode();
+      star.className = letters.className = "";
+      mark.append(star, letters);
+      document.body.append(mark);
+      scale = Math.min(innerHeight * .17, innerWidth * .14) / (mark.offsetWidth * 176 / 1553);
+    }
+    video.pause();
+    if (video.readyState) video.currentTime = 0;
+    let startedVideo = false;
+    const startTime = performance.now();
+    function draw(now) {
+      const time = now - startTime;
+      const elapsed = time - delay;
+      if (mark && elapsed < 0) {
+        const show = ease(time / 650);
+        const move = ease((time - 950) / 860);
+        const reveal = ease((time - 1570) / 690);
+        const fade = ease((time - 2540) / 540);
+        mark.style.opacity = show * (1 - fade);
+        mark.style.filter = "blur(" + ((1 - show) * 9 + fade * 8) + "px)";
+        star.style.transform = "translateX(" + (1 - move) * 44.59 + "%) scale(" + (scale + (1 - scale) * move) + ")";
+        letters.style.clipPath = "inset(0 " + (1 - reveal) * 87 + "% 0 " + (12 + 48 * (1 - move)) + "%)";
+        letters.style.opacity = ease((time - 1570) / 280);
+      } else if (!startedVideo) {
+        mark?.remove();
+        mark = null;
+        startedVideo = true;
+        video.muted = true;
+        video.play().catch(() => {}); // The poster covers blocked playback.
+      }
+      video.style.opacity = ease(elapsed / 940);
+      elements.forEach((el, i) => {
+        const progress = ease((elapsed - 940 - i * 110) / 570);
+        el.style.opacity = progress;
+        el.style.transform = "translateY(" + (1 - progress) * 14 + "px)";
+      });
+      if (elapsed >= 1840) finish();
+      else frame = requestAnimationFrame(draw);
+    }
+    draw(startTime);
+    root.classList.remove("entrance-pending");
+  }
+
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) start();
+    if (running) window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  window.addEventListener("hashchange", finish);
+  reduced.addEventListener("change", finish);
+  desktop.addEventListener("change", finish);
+  if (root.classList.contains("entrance-pending")) start();
+}
+
+document.querySelectorAll("[data-entrance]").forEach(setupEntrance);
+
 document.querySelectorAll(".video-background > video").forEach(video => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
   function update() {
     if (!visible || document.hidden || reduced.matches) {
       video.pause();
-    } else {
+    } else if (!document.documentElement.classList.contains("entering")) {
       video.muted = true;
       video.play().catch(() => {}); // Keep the poster if autoplay is blocked.
     }
@@ -152,6 +263,7 @@ document.querySelectorAll(".video-background > video").forEach(video => {
     visible = entry.isIntersecting;
     update();
   }).observe(video);
+  document.addEventListener("entrancecomplete", update);
   reduced.addEventListener("change", update);
   document.addEventListener("visibilitychange", update);
 });
