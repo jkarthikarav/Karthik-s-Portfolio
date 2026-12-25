@@ -99,21 +99,21 @@ function startVerticalSlider(container) {
     const previous = slides[index];
     index = (index + 1) % slides.length;
     const next = slides[index];
-    const duration = 500;
+    const timing = { duration: 1000, easing: "ease-in-out" };
     previous.inert = true;
     next.inert = false;
     previous.style.visibility = "hidden";
     next.style.visibility = "visible";
-    // Let the background show between cards without overlapping their text.
+    // Match both cards’ upward motion and crossfade on the same timeline.
     animations = [
       previous.animate([
         { transform: "translateY(0)", opacity: 1, visibility: "visible" },
         { transform: "translateY(calc(-1 * var(--slide-travel, 25%)))", opacity: 0, visibility: "visible" }
-      ], { duration, easing: "ease-in" }),
+      ], timing),
       next.animate([
-        { transform: "translateY(var(--slide-travel, 25%))", opacity: 0, visibility: "hidden" },
+        { transform: "translateY(var(--slide-travel, 25%))", opacity: 0, visibility: "visible" },
         { transform: "translateY(0)", opacity: 1, visibility: "visible" }
-      ], { duration, delay: duration, fill: "backwards", easing: "ease-out" })
+      ], timing)
     ];
   }
 
