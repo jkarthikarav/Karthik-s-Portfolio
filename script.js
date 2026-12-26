@@ -308,6 +308,12 @@ document.querySelectorAll(".video-background > video").forEach(video => {
   document.addEventListener("visibilitychange", update);
 });
 
+// Reserve 12svh at each end without changing the speed between items.
+function settledProgress(distance, span, travelUnits) {
+  const hold = span * 12 / (travelUnits + 24);
+  return Math.max(0, Math.min(1, (distance - hold) / (span - 2 * hold)));
+}
+
 document.querySelectorAll(".scroll-sequence").forEach(section => {
   const band = section.closest(".approach-band") || section;
   const frame = section.querySelector(".scroll-frame");
@@ -369,8 +375,7 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
     const distance = -band.getBoundingClientRect().top;
     const span = travel();
     dimLayer(frame, (distance - span) / frame.offsetHeight);
-    const ratio = distance / span;
-    const raw = Math.max(0, Math.min(1, ratio)) * (buttons.length - 1);
+    const raw = settledProgress(distance, span, 300) * (buttons.length - 1);
     const step = Math.floor(raw);
     // Short pauses at each value leave time to read before the next slide.
     const t = Math.max(0, Math.min(1, (raw - step - .5) / .68 + .5));
@@ -444,7 +449,7 @@ document.querySelectorAll(".project-range").forEach(range => {
       stage.style.setProperty("--enter", x + "%");
       stage.style.setProperty("--lift", -entering + "px");
     }
-    const raw = clamp(-top / (step * (rows.length - 1))) * (rows.length - 1);
+    const raw = settledProgress(-top, step * (rows.length - 1), 220) * (rows.length - 1);
     const i = Math.floor(raw);
     const t = clamp((raw - i - .16) / .68);
     const position = i + t * t * (3 - 2 * t);
@@ -464,6 +469,7 @@ document.querySelectorAll(".project-range").forEach(range => {
     panel.classList.toggle("is-sideways", range.classList.contains("is-active") && innerWidth >= 1024 && !matchMedia("(pointer: coarse)").matches);
     if (intro.offsetHeight > innerHeight + 1) panel.classList.remove("is-sideways");
     if (!range.classList.contains("is-active")) return;
+    intro.style.setProperty("--intro-height", intro.offsetHeight + "px");
     const height = stage.offsetHeight;
     const tallest = Math.max(...links.map(link => link.offsetHeight));
     if (tallest > height * .48) {

@@ -1385,7 +1385,7 @@ html:is(.entrance-pending, .entering) {
 
   /* Values cover the work panel, then remain pinned under testimonials. */
   .approach-band .scroll-sequence.is-pinned {
-    height: calc(300svh + 200dvh);
+    height: calc(324svh + 200dvh);
     margin-bottom: -100dvh;
     background: var(--background);
   }
@@ -1426,7 +1426,7 @@ html:is(.entrance-pending, .entering) {
   .cover-panel + .approach-band { position: relative; z-index: 2; }
   .pin-range ~ .band-white { z-index: 3; }
   .project-range.is-active { margin-bottom: -100dvh; scroll-margin-top: calc(-1 * var(--navigation-offset)); }
-  .project-range.is-active::after { content: ""; display: block; height: calc(100dvh + 220svh); }
+  .project-range.is-active::after { content: ""; display: block; height: calc(100dvh + 244svh); }
   .is-active .select-work {
     position: sticky;
     top: 0;
@@ -1482,10 +1482,14 @@ html:is(.entrance-pending, .entering) {
     font-size: 5vw;
   }
   .is-active .work-row-link.is-outside:not(:focus) { opacity: 0; pointer-events: none; }
-  .is-sideways .about-intro {
+  /* Let the last line settle before the next panel enters. */
+  .cover-panel:has(.project-range.is-active) .about-intro {
     position: sticky;
-    top: 0;
+    top: min(0px, calc(100dvh - var(--intro-height, 100dvh)));
     min-height: 100dvh;
+    margin-bottom: 20svh;
+  }
+  .is-sideways .about-intro {
     display: grid;
     align-items: center;
     padding-block: 6rem 3rem;
