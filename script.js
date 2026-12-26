@@ -376,7 +376,8 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
     const t = Math.max(0, Math.min(1, (raw - step - .5) / .68 + .5));
     const position = step + t * t * (3 - 2 * t);
     if (position === lastPosition) return;
-    track.style.transform = "translateX(" + (-100 * position) + "%)";
+    const axis = innerWidth >= 1024 && !matchMedia("(pointer: coarse)").matches ? "X" : "Y";
+    track.style.transform = "translate" + axis + "(" + (-100 * position) + "%)";
     scale.setAttribute("transform", "rotate(" + (-90 * position) + " 500 737)");
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === Math.round(position))));
     clearTimeout(clearBlur);
@@ -418,4 +419,78 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
   window.addEventListener("pageshow", schedule);
   document.fonts.ready.then(configure);
   configure();
+});
+
+// The normal-flow range is also the #work destination for links and history.
+document.querySelectorAll(".project-range").forEach(range => {
+  const panel = range.parentElement;
+  const intro = panel.querySelector(".about-intro");
+  const stage = range.querySelector(".select-work");
+  const rows = [...stage.querySelectorAll(".work-row")];
+  const links = rows.map(row => row.querySelector("a"));
+  const motion = matchMedia("screen and (prefers-reduced-motion: no-preference)");
+  const clamp = x => Math.min(1, Math.max(0, x));
+  let step, gap, queued = false;
+
+  function renderProjects() {
+    queued = false;
+    if (!range.classList.contains("is-active")) return;
+    const top = range.getBoundingClientRect().top;
+    const height = stage.offsetHeight;
+    const entering = Math.max(0, Math.min(height, top));
+    if (panel.classList.contains("is-sideways")) {
+      const x = entering / height * 100;
+      intro.style.setProperty("--exit", (x - 100) + "%");
+      stage.style.setProperty("--enter", x + "%");
+      stage.style.setProperty("--lift", -entering + "px");
+    }
+    const raw = clamp(-top / (step * (rows.length - 1))) * (rows.length - 1);
+    const i = Math.floor(raw);
+    const t = clamp((raw - i - .16) / .68);
+    const position = i + t * t * (3 - 2 * t);
+    const sizes = links.map(link => link.offsetHeight);
+    links.forEach((link, index) => {
+      const offset = (index - position) * gap;
+      const centre = .60 * height + offset;
+      const half = sizes[index] / 2;
+      link.style.setProperty("--offset", offset + "px");
+      link.classList.toggle("is-outside", centre - half < .25 * height || centre + half > .99 * height);
+      rows[index].classList.toggle("is-current", index === Math.round(position));
+    });
+  }
+
+  function configureProjects() {
+    range.classList.toggle("is-active", motion.matches && innerHeight >= 520);
+    panel.classList.toggle("is-sideways", range.classList.contains("is-active") && innerWidth >= 1024 && !matchMedia("(pointer: coarse)").matches);
+    if (intro.offsetHeight > innerHeight + 1) panel.classList.remove("is-sideways");
+    if (!range.classList.contains("is-active")) return;
+    const height = stage.offsetHeight;
+    const tallest = Math.max(...links.map(link => link.offsetHeight));
+    if (tallest > height * .48) {
+      range.classList.remove("is-active");
+      panel.classList.remove("is-sideways");
+      return;
+    }
+    gap = Math.max(tallest + 18, height * .23);
+    step = (range.offsetHeight - 2 * height) / (rows.length - 1);
+    renderProjects();
+  }
+
+  links.forEach((link, index) => link.addEventListener("focus", () => {
+    if (range.classList.contains("is-active") && link.matches(":focus-visible")) {
+      scrollTo({top: scrollY + range.getBoundingClientRect().top + step * index, behavior: "instant"});
+    }
+  }));
+  intro.addEventListener("focusin", () => {
+    if (panel.classList.contains("is-sideways")) panel.scrollIntoView({behavior:"instant"});
+  });
+  window.addEventListener("scroll", () => {
+    if (!queued) requestAnimationFrame(renderProjects);
+    queued = true;
+  }, {passive: true});
+  window.addEventListener("resize", configureProjects);
+  window.addEventListener("pageshow", configureProjects);
+  motion.addEventListener("change", configureProjects);
+  document.fonts.ready.then(configureProjects);
+  configureProjects();
 });
