@@ -37,8 +37,8 @@
       setTimeout(() => document.documentElement.classList.remove("entrance-pending"), 8000);
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261225-5">
-  <script src="script.js?v=20261225-6" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261226-1">
+  <script src="script.js?v=20261226-1" defer></script>
 </head>
 <body>
   <div class="site-navigation" data-hero-visible="true">
@@ -51,74 +51,78 @@
     <a class="floating-action card-action" href="#work">See My Impact</a>
   </div>
   <main id="main" tabindex="-1">
-    <section class="hero video-background" data-entrance data-theme="dark" aria-labelledby="hero-title">
-      <video poster="assets/hero-background.webp" muted loop playsinline preload="auto" aria-hidden="true" src="assets/hero-background.mp4"></video>
-      <div class="hero-inner">
-        <div class="hero-cards">
-          <div class="hero-card">
-            <p class="hero-card-label" id="greeting" aria-hidden="true">Hello, I'm Karthik</p>
-            <h1 class="slogan" id="hero-title">A better way to do business.</h1>
-            <p>I bring together business understanding, design and technology to improve how organizations operate and serve their audiences.</p>
-          </div>
-          <div class="card-slider" role="group" aria-label="Current roles">
-            <a class="hero-card" href="https://copywritingcreatives.substack.com/p/case-study-behind-the-scenes-of-a" target="_blank" rel="noopener">
-              <p class="statement"><strong>Helping nonprofit and healthcare organizations</strong> better connect people with their services through <strong class="accent">Copywriting Creatives</strong>.</p>
-            </a>
+    <div class="pin-range">
+      <section class="hero video-background" data-entrance data-theme="dark" aria-labelledby="hero-title">
+        <video poster="assets/hero-background.webp" muted loop playsinline preload="auto" aria-hidden="true" src="assets/hero-background.mp4"></video>
+        <div class="hero-inner">
+          <div class="hero-cards">
             <div class="hero-card">
-              <p class="statement">Helping <strong>businesses improve operational workflows</strong> through <strong class="accent">JKR Business Consultancy</strong>.</p>
+              <p class="hero-card-label" id="greeting" aria-hidden="true">Hello, I'm Karthik</p>
+              <h1 class="slogan" id="hero-title">A better way to do business.</h1>
+              <p>I bring together business understanding, design and technology to improve how organizations operate and serve their audiences.</p>
+            </div>
+            <div class="card-slider" role="group" aria-label="Current roles">
+              <a class="hero-card" href="https://copywritingcreatives.substack.com/p/case-study-behind-the-scenes-of-a" target="_blank" rel="noopener">
+                <p class="statement"><strong>Helping nonprofit and healthcare organizations</strong> better connect people with their services through <strong class="accent">Copywriting Creatives</strong>.</p>
+              </a>
+              <div class="hero-card">
+                <p class="statement">Helping <strong>businesses improve operational workflows</strong> through <strong class="accent">JKR Business Consultancy</strong>.</p>
+              </div>
+            </div>
+            <div class="card-slider" role="group" aria-label="Featured work">
+              <a class="hero-card" href="work/ece/tnfc/" aria-label="Read full story about the Toronto Nanofabrication Centre">
+                <h2>Making research facilities more accessible.</h2>
+                <p>Bringing the Toronto Nanofabrication Centre into the University of Toronto's departmental digital ecosystem.</p>
+                <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
+              </a>
+              <a class="hero-card" href="work/fiip/ai-pilot/" aria-label="Read full story about the AI pilot at FIIP Studios">
+                <h2>Helping a creative studio navigate AI adoption.</h2>
+                <p>Working with FIIP Studios to help quickly fit emerging AI tools into their video production workflows.</p>
+                <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
+              </a>
             </div>
           </div>
-          <div class="card-slider" role="group" aria-label="Featured work">
-            <a class="hero-card" href="work/ece/tnfc/" aria-label="Read full story about the Toronto Nanofabrication Centre">
-              <h2>Making research facilities more accessible.</h2>
-              <p>Bringing the Toronto Nanofabrication Centre into the University of Toronto's departmental digital ecosystem.</p>
-              <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="hero-card" href="work/fiip/ai-pilot/" aria-label="Read full story about the AI pilot at FIIP Studios">
-              <h2>Helping a creative studio navigate AI adoption.</h2>
-              <p>Working with FIIP Studios to help quickly fit emerging AI tools into their video production workflows.</p>
-              <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
-            </a>
+          <img class="hero-logo" src="assets/Logo-full-on-dark.webp" alt="Karthik" width="1553" height="197">
+        </div>
+      </section>
+    </div>
+    <div class="cover-panel" data-theme="light">
+      <section class="about-intro" data-theme="light" aria-label="About Karthik">
+        <div class="about-intro-inner">
+          <div class="about-intro-copy">
+            <p>Good design begins with an understanding of the business it serves.</p>
+            <p>My experience spans business operations, product design, digital communications and web development across education, healthcare, nonprofits and commercial enterprises.</p>
+            <p>I bring these disciplines together to address business challenges, taking responsibility for the work from understanding the problem through to implementing the solution.</p>
+          </div>
+          <a class="about-intro-link" href="about/">Learn more about me <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <section class="select-work" id="work" data-theme="light" aria-labelledby="work-title">
+        <div class="select-work-inner">
+          <h2 id="work-title">Select work</h2>
+          <div class="work-list">
+            <article class="work-row">
+              <a class="work-row-link" href="work/ece/" aria-label="Read full story about University of Toronto ECE">
+                <h3>Improving the University of Toronto’s ECE website and simplifying its maintenance (2024–25)</h3>
+                <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
+              </a>
+            </article>
+            <article class="work-row">
+              <a class="work-row-link" href="work/fiip/" aria-label="Read full story about Fix It In Post Studios">
+                <h3>Integrating AI into creative production at Fix It In Post Studios (2022–23)</h3>
+                <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
+              </a>
+            </article>
+            <article class="work-row">
+              <a class="work-row-link" href="https://copywritingcreatives.substack.com/p/case-study-behind-the-scenes-of-a" aria-label="Read full story about SSYO" target="_blank" rel="noopener">
+                <h3>Unifying SSYO’s websites and simplifying nonprofit operations (2026)</h3>
+                <span class="card-action">Read full story <span class="external-arrow" aria-hidden="true"></span></span>
+              </a>
+            </article>
           </div>
         </div>
-        <img class="hero-logo" src="assets/Logo-full-on-dark.webp" alt="Karthik" width="1553" height="197">
-      </div>
-    </section>
-    <section class="about-intro" data-theme="light" aria-label="About Karthik">
-      <div class="about-intro-inner">
-        <div class="about-intro-copy">
-          <p>Good design begins with an understanding of the business it serves.</p>
-          <p>My experience spans business operations, product design, digital communications and web development across education, healthcare, nonprofits and commercial enterprises.</p>
-          <p>I bring these disciplines together to address business challenges, taking responsibility for the work from understanding the problem through to implementing the solution.</p>
-        </div>
-        <a class="about-intro-link" href="about/">Learn more about me <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-    <section class="select-work" id="work" data-theme="light" aria-labelledby="work-title">
-      <div class="select-work-inner">
-        <h2 id="work-title">Select work</h2>
-        <div class="work-list">
-          <article class="work-row">
-            <a class="work-row-link" href="work/ece/" aria-label="Read full story about University of Toronto ECE">
-              <h3>Improving the University of Toronto’s ECE website and simplifying its maintenance (2024–25)</h3>
-              <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
-            </a>
-          </article>
-          <article class="work-row">
-            <a class="work-row-link" href="work/fiip/" aria-label="Read full story about Fix It In Post Studios">
-              <h3>Integrating AI into creative production at Fix It In Post Studios (2022–23)</h3>
-              <span class="card-action">Read full story <span aria-hidden="true">→</span></span>
-            </a>
-          </article>
-          <article class="work-row">
-            <a class="work-row-link" href="https://copywritingcreatives.substack.com/p/case-study-behind-the-scenes-of-a" aria-label="Read full story about SSYO" target="_blank" rel="noopener">
-              <h3>Unifying SSYO’s websites and simplifying nonprofit operations (2026)</h3>
-              <span class="card-action">Read full story <span class="external-arrow" aria-hidden="true"></span></span>
-            </a>
-          </article>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
     <div class="approach-band" data-theme="dark">
       <div class="approach-inner">
         <section class="full-row scroll-sequence" id="guides" aria-labelledby="guides-title">

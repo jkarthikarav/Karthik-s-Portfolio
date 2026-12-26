@@ -1361,3 +1361,46 @@ html:is(.entrance-pending, .entering) {
   inset: 0;
   clip-path: inset(0 87% 0 12%);
 }
+
+/* Overlap adjacent sections without adding scroll distance. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  main:has(> .pin-range) { isolation: isolate; overflow: clip; }
+  .pin-range {
+    margin-bottom: -100dvh;
+  }
+  .pin-range::after { content: ""; display: block; height: 100dvh; }
+  .pin-range > .hero {
+    top: var(--pin-top, 0);
+    position: sticky;
+    min-height: 100dvh;
+  }
+  .cover-panel {
+    min-height: 100dvh;
+    background: var(--background);
+  }
+  .pin-range ~ :is(.cover-panel, .band-white) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The grid item extends one viewport beyond each end of the band.
+     Only the middle three screens advance the dial. */
+  .approach-band .scroll-sequence.is-pinned {
+    height: calc(300svh + 300dvh);
+    margin-block: -100dvh;
+    scroll-margin-top: -100dvh;
+    background: var(--background);
+  }
+  .approach-band .is-pinned .scroll-frame { height: 100dvh; }
+
+  .pin-range > .hero::after,
+  .is-pinned .scroll-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: black;
+    opacity: var(--dim, 0);
+    pointer-events: none;
+  }
+}

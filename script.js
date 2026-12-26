@@ -70,12 +70,28 @@ if (backToTop) {
   updateBackToTop();
 }
 
+function dimLayer(layer, progress) {
+  const opacity = (.42 * Math.max(0, Math.min(1, progress))).toFixed(3);
+  if (layer.style.getPropertyValue("--dim") !== opacity) {
+    layer.style.setProperty("--dim", opacity);
+  }
+}
+
 const navigation = document.querySelector(".site-navigation");
-const pageHero = document.querySelector("main > :is(.hero, .hero-bottom)");
+const pageHero = document.querySelector("main > :is(.hero, .hero-bottom, .pin-range)");
 
 if (navigation && pageHero) {
+  const cover = pageHero.nextElementSibling;
+  const layer = pageHero.querySelector("[data-entrance]");
   function updateNavigation() {
-    const heroVisible = String(pageHero.getBoundingClientRect().bottom > 0);
+    const edge = layer ? cover.getBoundingClientRect().top : pageHero.getBoundingClientRect().bottom;
+    const heroVisible = String(edge > 0);
+    if (layer) {
+      const height = layer.offsetHeight;
+      const top = Math.min(0, window.innerHeight - height);
+      layer.style.setProperty("--pin-top", top + "px");
+      dimLayer(layer, 1 - edge / (height + top));
+    }
     if (navigation.dataset.heroVisible !== heroVisible) {
       navigation.dataset.heroVisible = heroVisible;
     }
@@ -293,6 +309,7 @@ document.querySelectorAll(".video-background > video").forEach(video => {
 });
 
 document.querySelectorAll(".scroll-sequence").forEach(section => {
+  const band = section.closest(".approach-band") || section;
   const frame = section.querySelector(".scroll-frame");
   const copy = frame.querySelector(".sequence-copy");
   const track = copy.querySelector("ul");
@@ -305,7 +322,7 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
     button.setAttribute("aria-label", item.querySelector("h3").textContent);
     button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 49 94"><path d="M14 91L3 47L33 3L46 12L21 91Z"/></svg>';
     button.addEventListener("click", () => {
-      const start = window.scrollY + section.getBoundingClientRect().top;
+      const start = window.scrollY + band.getBoundingClientRect().top;
       window.scrollTo({ top: start + travel() * i / (buttons.length - 1), behavior: "smooth" });
     });
     steps.append(button);
@@ -338,7 +355,7 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
   let lastPosition = -1;
   let lastTime = 0;
   let clearBlur;
-  const travel = () => section.offsetHeight - frame.offsetHeight;
+  const travel = () => band.offsetHeight - frame.offsetHeight;
 
   function sharpen() {
     scale.style.removeProperty("filter");
@@ -348,7 +365,11 @@ document.querySelectorAll(".scroll-sequence").forEach(section => {
   function render(time) {
     pending = false;
     if (!pinned) return;
-    const ratio = -section.getBoundingClientRect().top / travel();
+    // The band starts where the white section clears the viewport.
+    const distance = -band.getBoundingClientRect().top;
+    const span = travel();
+    dimLayer(frame, (distance - span) / frame.offsetHeight);
+    const ratio = distance / span;
     const raw = Math.max(0, Math.min(1, ratio)) * (buttons.length - 1);
     const step = Math.floor(raw);
     // Short pauses at each value leave time to read before the next slide.
